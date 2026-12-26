@@ -1,0 +1,1395 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>KULA WORLD INFINITY 9.2 ULTIMATE</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;background:#050b19;color:white;font-family:Arial;touch-action:none}
+#game{position:fixed;inset:0}
+canvas{display:block}
+#hud{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;z-index:2;pointer-events:none;gap:8px}
+.panel{background:#101b2ded;border:1px solid #536a85;border-radius:12px;padding:8px 11px;font-size:11px;line-height:1.7}
+#logo{font-size:14px;font-weight:bold;letter-spacing:2px;color:#65dfff}
+#controls{position:absolute;bottom:15px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:end;z-index:3;pointer-events:none}
+#controls>*{pointer-events:auto}
+.pad{display:grid;grid-template-columns:45px 45px 45px;grid-template-rows:45px 45px 45px;gap:4px}
+.control{width:45px;height:45px;border-radius:12px;border:1px solid #7199c1;background:#172b46ed;color:white;font-size:20px;touch-action:none}
+.control:active{background:#1688c9}
+#jump{width:76px;height:76px;border-radius:50%;background:linear-gradient(145deg,#08a5df,#07558d);border:2px solid #8ce5ff;color:white;font-weight:bold}
+#pause,#cameraBtn,#guardianBtn{position:absolute;right:12px;background:#172b46;border:1px solid #6688ad;color:white;padding:10px 13px;border-radius:9px;z-index:4}
+#pause{top:105px}#cameraBtn{top:155px}#guardianBtn{top:205px}
+#menu{position:absolute;inset:0;z-index:5;background:radial-gradient(ellipse at 50% 40%,#203f65,#071326 75%);display:flex;align-items:center;justify-content:center;text-align:center}
+#menuContent{max-width:420px;padding:24px}
+h1{font-size:30px;color:#62dcff;letter-spacing:3px}
+#menu button{padding:14px 30px;background:linear-gradient(120deg,#087eb9,#07558d);color:white;border:1px solid #7ddcff;border-radius:10px;font-size:16px;font-weight:bold}
+small{color:#afc2d8;line-height:1.9}
+#message{position:absolute;top:24%;width:100%;text-align:center;font-size:21px;font-weight:bold;text-shadow:0 3px 8px #000;pointer-events:none;z-index:3}
+#help{position:absolute;bottom:5px;left:0;right:0;text-align:center;color:#8da2bd;font-size:10px;pointer-events:none;z-index:2}
+#guardianPanel{position:absolute;z-index:8;top:50%;left:50%;transform:translate(-50%,-50%);width:min(440px,92vw);max-height:80vh;overflow:auto;display:none;background:#0b1728f5;border:1px solid #48bde9;border-radius:15px;padding:17px}
+#guardianPanel h2{color:#65dfff;margin:0 0 12px}
+.grow{display:flex;justify-content:space-between;border-bottom:1px solid #263d56;padding:7px 0;font-size:13px}
+.gbuttons{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.gbuttons button{background:#173653;border:1px solid #4d9ac8;color:white;border-radius:8px;padding:9px}
+#gHistory{font-size:11px;color:#b9cce0;line-height:1.6;margin-top:12px;white-space:pre-wrap}
+#pauseScreen{display:none;position:absolute;inset:0;z-index:4;background:#061326bb;align-items:center;justify-content:center;text-align:center;font-size:28px;font-weight:bold}
+#eventStatus,#powerStatus{position:absolute;left:50%;transform:translateX(-50%);z-index:3;border-radius:20px;padding:6px 12px;font-size:11px;display:none;pointer-events:none;white-space:nowrap}
+#eventStatus{top:105px;background:#111e33dc;border:1px solid #47bde9;color:#9feaff}
+#powerStatus{top:72px;background:#101b2ded;border:1px solid #e8c45b}
+@media(max-width:500px){.panel{padding:7px 9px;font-size:10px}#logo{font-size:13px}#eventStatus{top:90px}#powerStatus{top:60px}}
+#settingsBtn{position:absolute;right:12px;top:255px;background:#172b46;border:1px solid #6688ad;color:white;padding:10px 13px;border-radius:9px;z-index:4}
+#fullscreenBtn{position:absolute;right:12px;top:305px;background:#172b46;border:1px solid #6688ad;color:white;padding:10px 13px;border-radius:9px;z-index:4;font-size:11px}
+#settingsPanel{position:absolute;z-index:9;top:50%;left:50%;transform:translate(-50%,-50%);width:min(440px,92vw);max-height:86vh;overflow:auto;display:none;background:#0b1728f7;border:1px solid #48bde9;border-radius:15px;padding:17px}
+#settingsPanel h2{color:#65dfff;margin:0 0 12px}
+.setting{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #263d56;font-size:13px}
+.setting select,.setting input{max-width:145px;background:#172b46;color:white;border:1px solid #6688ad;border-radius:7px;padding:7px}
+.setting input[type=range]{width:125px}
+#hud{transform-origin:top left;transition:opacity .15s}
+body.fullscreen-ui #fullscreenBtn{top:12px;right:12px}
+@media(max-height:500px){#controls{bottom:7px}.pad{transform:scale(.82);transform-origin:bottom left}#jump{width:62px;height:62px}#settingsBtn{top:245px}#fullscreenBtn{top:295px}}
+.settingsActions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.settingsActions button{background:#173653;border:1px solid #4d9ac8;color:white;border-radius:8px;padding:9px}
+#stick{position:absolute;left:20px;bottom:22px;width:132px;height:132px;border-radius:50%;background:#10243dcc;border:2px solid #6c9dc4;z-index:3;touch-action:none;display:none;pointer-events:auto}
+#stick:after{content:"";position:absolute;inset:23px;border:1px dashed #6084a7;border-radius:50%}
+#stickKnob{position:absolute;width:54px;height:54px;left:37px;top:37px;border-radius:50%;background:linear-gradient(145deg,#29b9ed,#07558d);border:2px solid #a1eaff;z-index:1;pointer-events:none}
+body.hideHud #hud{display:none}
+
+button{user-select:none;-webkit-user-select:none}
+</style>
+</head>
+<body>
+<div id="game"></div>
+<div id="hud">
+ <div class="panel">
+  <div id="logo">KULA WORLD 9.2</div>
+  <span id="worldName">SVĚT 01 · TUTORIÁL</span><br>
+  Krystaly: <span id="coins">0</span><br>
+  Klíče: <span id="keys">0</span>/3<br>
+  Výška: <span id="height">0</span> m<br>
+  Rychlost: <span id="speed">0</span><br>
+  <span id="ai">GUARDIAN: ONLINE</span>
+ </div>
+ <div class="panel" id="state">PŘIPRAVENO</div>
+</div>
+<div id="powerStatus"></div>
+<div id="eventStatus"></div>
+<div id="message"></div>
+<div id="controls">
+ <div class="pad">
+  <button class="control" data-k="fl">↖</button>
+  <button class="control" data-k="forward">▲</button>
+  <button class="control" data-k="fr">↗</button>
+  <button class="control" data-k="left">◀</button><div></div>
+  <button class="control" data-k="right">▶</button>
+  <button class="control" data-k="bl">↙</button>
+  <button class="control" data-k="back">▼</button>
+  <button class="control" data-k="br">↘</button>
+ </div>
+ <button id="jump">SKOK</button>
+</div>
+<button id="pause">Ⅱ</button>
+<button id="cameraBtn">CAM</button>
+<button id="guardianBtn">AI</button>\n<button id="settingsBtn">⚙ NASTAVENÍ</button>
+<button id="fullscreenBtn" aria-label="Celá obrazovka">⛶ CELÁ OBRAZOVKA</button>\n<div id="stick"><div id="stickKnob"></div></div>
+<div id="settingsPanel">
+ <h2>NASTAVENÍ HRÁČE</h2>
+ <div class="setting"><span>Ovládání pohybu</span><select id="moveMode"><option value="buttons">Šipky</option><option value="joystick">Analog</option><option value="tilt">Naklánění mobilu</option><option value="both">Analog + naklánění</option></select></div>
+ <div class="setting"><span>Citlivost pohybu</span><input id="moveSensitivity" type="range" min="50" max="160" value="100"><b id="moveSensitivityVal">100%</b></div>
+ <div class="setting"><span>Citlivost kamery</span><input id="cameraSensitivity" type="range" min="30" max="150" value="100"><b id="cameraSensitivityVal">100%</b></div>
+ <div class="setting"><span>Vzhled ovládání</span><select id="controlOpacity"><option value="1">Plný</option><option value=".75">Průhledný</option><option value=".5">Velmi průhledný</option></select></div>
+ <div class="setting"><span>Kvalita obrazu</span><select id="qualityMode"><option value="0.85">Úsporná</option><option value="1.25" selected>Vyvážená</option><option value="1.75">Vysoká</option></select></div>
+ <div class="setting"><span>Vyhlazování FXAA</span><input id="fxaaToggle" type="checkbox" checked></div>
+ <div class="setting"><span>Velikost HUD</span><input id="hudScale" type="range" min="80" max="125" value="100"><b id="hudScaleVal">100%</b></div>
+ <div class="setting"><span>Průhlednost HUD</span><input id="hudOpacity" type="range" min="45" max="100" value="95"><b id="hudOpacityVal">95%</b></div>
+ <div class="setting"><span>Vibrace</span><input id="vibration" type="checkbox" checked></div>
+ <div class="setting"><span>Zobrazit HUD</span><input id="showHud" type="checkbox" checked></div>
+ <div class="settingsActions"><button id="enableMotion">POVOLIT POHYB SENZOREM</button><button id="calibrateMotion">KALIBROVAT</button><button id="settingsClose">ZAVŘÍT</button></div>
+ <small id="motionStatus">Naklánění mobilu vyžaduje povolení senzoru. Na iPhonu potvrď žádost v prohlížeči.</small>
+</div>
+<div id="guardianPanel">
+ <h2>GUARDIAN 6.0</h2>
+ <div class="grow"><span>Stav systému</span><b id="gStatus">ONLINE</b></div>
+ <div class="grow"><span>Kontroly</span><b id="gChecks">0</b></div>
+ <div class="grow"><span>Detekované chyby</span><b id="gErrors">0</b></div>
+ <div class="grow"><span>Automatické opravy</span><b id="gRepairs">0</b></div>
+ <div class="grow"><span>Stav světa</span><b id="gWorld">NEPROVEDENO</b></div>
+ <div class="grow"><span>Dosažitelnost</span><b id="gReach">NEPROVEDENO</b></div>
+ <div id="gHistory">Historie událostí se zobrazí zde.</div>
+ <div class="gbuttons">
+  <button id="gAudit">ZKONTROLOVAT SVĚT</button>
+  <button id="gRepair">OPRAVIT SVĚT</button>
+  <button id="gClose">ZAVŘÍT</button>
+ </div>
+</div>
+<div id="menu">
+ <div id="menuContent">
+  <h1>KULA WORLD</h1>
+  <h3>INFINITY 9.0</h3>
+  <p>VERTICAL ASCENT · GUARDIAN 6.0</p>
+  <small>
+   Najdi klíče, překonávej pasti a dostaň se na vrchol.<br>
+   Rotory, bodce, lasery, drtiče a pohyblivé plošiny.<br>
+   Sbírej bonusy SPEED a SUPER JUMP.<br>
+   Nová fyzika a kosmické anomálie.
+  </small>
+  <br><br><button id="start">SPUSTIT HRU</button>
+ </div>
+</div>
+<div id="pauseScreen">PAUZA<br><small>Stiskni Ⅱ pro pokračování</small></div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+import { EffectComposer } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/EffectComposer.js';
+import { RenderPass } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/RenderPass.js';
+import { ShaderPass } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/ShaderPass.js';
+import { FXAAShader } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/shaders/FXAAShader.js';
+
+/* ENGINE */
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x071226);
+scene.fog=new THREE.FogExp2(0x101d38,.0011);
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,1200);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.2;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+document.querySelector('#game').appendChild(renderer.domElement);
+const composer=new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene,camera));
+const fxaaPass=new ShaderPass(FXAAShader);
+fxaaPass.material.uniforms.resolution.value.set(1/(innerWidth*renderer.getPixelRatio()),1/(innerHeight*renderer.getPixelRatio()));
+composer.addPass(fxaaPass);
+scene.add(new THREE.HemisphereLight(0x9bcfff,0x151126,2.1));
+const sun=new THREE.DirectionalLight(0xffe6c6,3);
+sun.position.set(-25,80,25);
+sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);
+sun.shadow.camera.left=-100;sun.shadow.camera.right=100;
+sun.shadow.camera.top=100;sun.shadow.camera.bottom=-100;
+scene.add(sun);
+const blueLight=new THREE.PointLight(0x087dff,100,220);
+blueLight.position.set(0,40,-50);scene.add(blueLight);
+const purpleLight=new THREE.PointLight(0x852dff,75,220);
+purpleLight.position.set(-30,90,-120);scene.add(purpleLight);
+const world=new THREE.Group(),verticalWorld=new THREE.Group();
+scene.add(world,verticalWorld);
+
+function makeTexture(base,kind='stone'){
+ const c=document.createElement('canvas');c.width=c.height=128;
+ const ctx=c.getContext('2d');ctx.fillStyle=base;ctx.fillRect(0,0,128,128);
+ let seed=kind.length*71+base.length*13;
+ function rand(){seed=(seed*9301+49297)%233280;return seed/233280}
+ for(let i=0;i<350;i++){
+  const v=Math.floor(rand()*65);
+  ctx.fillStyle=`rgba(${kind==='ice'?130:v},${kind==='ice'?210:v},${kind==='ice'?255:v},${.05+rand()*.2})`;
+  ctx.fillRect(rand()*128,rand()*128,1+rand()*4,1+rand()*4);
+ }
+ if(kind==='metal')for(let y=0;y<128;y+=24){ctx.fillStyle='rgba(255,255,255,.15)';ctx.fillRect(0,y,128,2)}
+ const tex=new THREE.CanvasTexture(c);
+ tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.repeat.set(2,2);
+ tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=4;return tex;
+}
+function mat(color,emissive=0,roughness=.5,metalness=.3,kind='stone'){
+ return new THREE.MeshStandardMaterial({color,emissive,roughness,metalness,map:makeTexture('#'+new THREE.Color(color).getHexString(),kind)});
+}
+const M={
+ stone:mat(0x344b65,0,.6,.25),metal:mat(0x536d85,0x071a2c,.25,.8,'metal'),
+ ice:mat(0x83dfff,0x155d80,.2,.4,'ice'),gold:mat(0xf0b94e,0x805016,.3,.7),
+ purple:mat(0x7651a5,0x251044,.3,.5),red:mat(0xe83e5b,0x7d001a,.3,.5,'metal'),
+ green:mat(0x26b989,0x075c3d,.35,.4),cyan:mat(0x42dfff,0x1599ff,.2,.6,'ice'),
+ orange:mat(0xff9b36,0xff4a00,.3,.5),glass:mat(0x62dfff,0x125b80,.12,.4,'ice'),
+ spike:mat(0xb9c7d7,0x263e5a,.25,.8,'metal'),
+ speed:mat(0x24ff8c,0x00a94c,.2,.5),jump:mat(0xffca36,0xff7000,.2,.5)
+};
+function box(parent,w,h,d,material,x=0,y=0,z=0){
+ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);
+ m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;
+}
+const starGeo=new THREE.BufferGeometry(),starPos=[];
+for(let i=0;i<3500;i++)starPos.push((Math.random()-.5)*600,Math.random()*450-80,-Math.random()*600+100);
+starGeo.setAttribute('position',new THREE.Float32BufferAttribute(starPos,3));
+const stars=new THREE.Points(starGeo,new THREE.PointsMaterial({color:0xd9edff,size:.8}));
+scene.add(stars);
+function planet(x,y,z,r,color,ring=false){
+ const g=new THREE.Group();g.position.set(x,y,z);
+ g.add(new THREE.Mesh(new THREE.SphereGeometry(r,24,18),mat(color)));
+ if(ring){const t=new THREE.Mesh(new THREE.TorusGeometry(r*1.5,.3,8,64),M.cyan);t.rotation.x=.4;g.add(t)}
+ scene.add(g);return g;
+}
+const planets=[planet(-70,40,-150,15,0x754caa,true),planet(90,110,-270,22,0x286d9c,true),planet(-100,0,-350,12,0xc17b59)];
+
+/* WORLD DATA */
+const platforms=[],movingPlatforms=[],rotors=[],sweepers=[],lasers=[],crushers=[],spikes=[],collectibles=[],checkpoints=[],windZones=[],particles=[],comets=[];
+let currentLevel=1,coins=0,keys=0,level2Unlocked=false,finished=false;
+const radius=.65;
+const spawn1=new THREE.Vector3(0,.65,8),spawn2=new THREE.Vector3(0,25.65,0);
+let checkpoint=spawn1.clone();
+
+function addPlatform(parent,x,y,z,w,d,material=M.stone,h=.7,opt={}){
+ const mesh=box(parent,w,h,d,material,x,y-h/2,z);mesh.material=material.clone();
+ box(mesh,w+.12,.14,d+.12,M.metal,0,-h/2+.01,0);
+ for(const side of [-1,1]){
+  box(mesh,w+.12,.12,.12,M.cyan,0,h/2-.06,side*d/2);
+  box(mesh,.12,.12,d+.12,M.cyan,side*w/2,h/2-.06,0);
+ }
+ const p={mesh,x,y,z,w,d,h,active:true,level:opt.level||1,moving:!!opt.moving,startX:x,startZ:z,range:opt.range||0,speed:opt.speed||1,axis:opt.axis||'x',delta:new THREE.Vector3(),collapse:!!opt.collapse,state:'stable',timer:0,respawn:0,fallVelocity:0,originalEmissive:mesh.material.emissive.getHex()};
+ platforms.push(p);if(p.moving)movingPlatforms.push(p);return p;
+}
+function addCoin(parent,x,y,z,type='coin',level=currentLevel){
+ const g=new THREE.Group();g.position.set(x,y,z);
+ const geo=type==='key'?new THREE.TorusKnotGeometry(.3,.1,40,8):type==='speed'?new THREE.OctahedronGeometry(.48):type==='jump'?new THREE.ConeGeometry(.48,.85,6):new THREE.OctahedronGeometry(.42);
+ g.add(new THREE.Mesh(geo,type==='key'?M.gold:type==='speed'?M.speed:type==='jump'?M.jump:M.cyan));
+ parent.add(g);collectibles.push({group:g,type,active:true,level,baseY:y});
+}
+function addCheckpoint(parent,x,y,z,level){
+ const g=new THREE.Group();g.position.set(x,y,z);
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(.85,.12,12,32),M.green);ring.rotation.x=Math.PI/2;g.add(ring);
+ box(g,1.2,.15,1.2,M.metal,0,-.35,0);g.add(new THREE.PointLight(0x23ff9b,2.5,7));parent.add(g);
+ checkpoints.push({group:g,level,activated:false,safe:new THREE.Vector3(x,y,z)});
+}
+function addRotor(parent,x,y,z,length=7,speed=1.2,level=currentLevel){
+ const g=new THREE.Group();g.position.set(x,y,z);g.add(new THREE.Mesh(new THREE.SphereGeometry(.48,24,18),M.gold));
+ for(let i=0;i<4;i++){
+  const arm=new THREE.Group();arm.rotation.y=i*Math.PI/2;
+  box(arm,length,.34,.42,M.metal,length/2,0,0);
+  box(arm,length*.55,.36,.44,M.red,length*.48,0,0);
+  const blade=box(arm,1.05,.78,1.05,M.spike,length-.35,0,0);blade.rotation.z=.12;
+  const tip=new THREE.Mesh(new THREE.ConeGeometry(.48,.95,5),M.orange);tip.rotation.z=-Math.PI/2;tip.position.x=length-.75;arm.add(tip);g.add(arm);
+ }
+ parent.add(g);rotors.push({group:g,x,y,z,length,speed,angle:0,level});
+}
+function addSweeper(parent,x,y,z,length=7,speed=1.5,level=currentLevel){
+ const g=new THREE.Group();g.position.set(x,y,z);
+ const base=new THREE.Mesh(new THREE.CylinderGeometry(.42,.55,.5,20),M.gold);base.position.y=.35;g.add(base);
+ const arm=new THREE.Group();box(arm,length,.34,.42,M.metal,length/2,0,0);box(arm,length*.55,.36,.44,M.orange,length*.48,0,0);box(arm,1.05,.78,1.05,M.spike,length-.3,0,0);g.add(arm);
+ parent.add(g);sweepers.push({group:g,arm,x,y:y+.55,z,length,speed,angle:0,level,cooldown:0});
+}
+function addLaser(parent,x,y,z,width=4,height=2,period=3,level=currentLevel){
+ const g=new THREE.Group();g.position.set(x,y,z);
+ box(g,.18,height,.18,M.metal,-width/2,0,0);box(g,.18,height,.18,M.metal,width/2,0,0);box(g,width,.13,.13,M.metal,0,height/2,0);
+ const beam=box(g,width,.09,.09,M.red,0,0,0);beam.material=new THREE.MeshBasicMaterial({color:0xff174b});
+ const light=new THREE.PointLight(0xff174b,2,width);g.add(light);parent.add(g);
+ lasers.push({group:g,beam,x,y,z,width,height,period,phase:Math.random()*period,active:true,level,light,cooldown:0});
+}
+function addCrusher(parent,x,y,z,width=2,level=currentLevel){
+ const g=new THREE.Group();g.position.set(x,y,z);box(g,width,.5,width,M.red);box(g,width+.25,.2,width+.25,M.metal,0,.4,0);parent.add(g);
+ box(parent,.5,4,.5,M.metal,x,y+2,z);crushers.push({group:g,x,y,z,width,phase:Math.random()*6.28,level,cooldown:0});
+}
+function addSpikes(parent,x,y,z,width=3,depth=3,level=currentLevel){
+ const g=new THREE.Group();g.position.set(x,y,z);box(g,width,.12,depth,M.metal,0,.06,0);
+ const cols=Math.max(2,Math.floor(width/.65)),rows=Math.max(2,Math.floor(depth/.65));
+ for(let ix=0;ix<cols;ix++)for(let iz=0;iz<rows;iz++){
+  const spike=new THREE.Mesh(new THREE.ConeGeometry(.22,.72,5),M.spike);
+  spike.position.set((ix-(cols-1)/2)*width/cols,.42,(iz-(rows-1)/2)*depth/rows);spike.castShadow=true;g.add(spike);
+ }
+ parent.add(g);spikes.push({group:g,x,y,z,width,depth,level,active:true});
+}
+function addWind(parent,x,y,z,dx,dz,strength=13,level=currentLevel){
+ const g=new THREE.Group();g.position.set(x,y,z);
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(2.8,.06,8,40),M.cyan);ring.rotation.x=Math.PI/2;g.add(ring);parent.add(g);
+ windZones.push({group:g,x,y,z,dir:new THREE.Vector3(dx,0,dz).normalize(),strength,level});
+}
+
+/* LEVEL 1 */
+const L1=world;
+addPlatform(L1,0,0,8,16,16,M.stone,.7,{level:1});
+addPlatform(L1,0,0,-2,2.4,4,M.metal,.7,{level:1});
+addPlatform(L1,0,1,-8,8,8,M.stone,.7,{level:1});
+addPlatform(L1,0,2,-16,5,5,M.purple,.7,{level:1});
+addPlatform(L1,5,3,-23,5,5,M.ice,.7,{level:1});
+addPlatform(L1,5,4,-30,6,6,M.stone,.7,{level:1});
+addPlatform(L1,5,5,-39,9,9,M.metal,.7,{level:1});
+addPlatform(L1,0,6,-47,5,5,M.gold,.7,{level:1});
+addPlatform(L1,-5,7,-54,5,5,M.purple,.7,{level:1});
+addPlatform(L1,-5,8,-61,3,8,M.metal,.7,{level:1});
+addPlatform(L1,-5,9,-68,5,5,M.ice,.7,{level:1});
+addPlatform(L1,0,10,-75,4,4,M.gold,.7,{level:1,moving:true,range:4,speed:.8});
+addPlatform(L1,5,11,-83,5,5,M.stone,.7,{level:1});
+addPlatform(L1,5,12,-90,7,7,M.purple,.7,{level:1});
+addPlatform(L1,5,13,-100,9,9,M.ice,.7,{level:1});
+addPlatform(L1,0,14,-109,5,5,M.gold,.7,{level:1});
+addPlatform(L1,-5,15,-116,5,5,M.metal,.7,{level:1});
+addPlatform(L1,-5,16,-123,7,7,M.stone,.7,{level:1});
+addPlatform(L1,2,17,-130,5,5,M.purple,.7,{level:1,collapse:true});
+addPlatform(L1,7,18,-137,6,6,M.gold,.7,{level:1,collapse:true});
+addPlatform(L1,7,19,-145,8,8,M.metal,.7,{level:1});
+addPlatform(L1,0,20,-153,5,5,M.ice,.7,{level:1});
+addPlatform(L1,-5,21,-160,6,6,M.gold,.7,{level:1});
+addPlatform(L1,-5,22,-169,12,12,M.stone,.7,{level:1});
+addPlatform(L1,12,18,-140,4,4,M.green,.7,{level:1});
+addPlatform(L1,17,19,-145,4,4,M.cyan,.7,{level:1});
+addPlatform(L1,17,20,-153,5,5,M.purple,.7,{level:1});
+addPlatform(L1,12,21,-160,4,4,M.gold,.7,{level:1});
+addRotor(L1,5,13.9,-100,8.2,1.35,1);addRotor(L1,7,19.9,-145,8.5,1.5,1);addRotor(L1,-5,22.9,-160,8,1.35,1);
+addLaser(L1,5,13.9,-100,5,2,3,1);addSpikes(L1,0,1,-16,3.8,3.8,1);addSpikes(L1,5,5,-39,4.5,4.5,1);
+addSpikes(L1,0,14,-109,3.5,3.5,1);addCrusher(L1,-5,15,-116,2.4,1);addLaser(L1,-5,8,-61,3.5,1.8,3.2,1);
+addSweeper(L1,5,5.7,-39,5.5,1.7,1);addSweeper(L1,0,10.7,-75,4.5,1.25,1);addSpikes(L1,5,12,-90,3,3,1);
+addCrusher(L1,7,19,-145,2.6,1);addLaser(L1,0,20.7,-153,4,2.1,2.8,1);
+addCheckpoint(L1,5,5.65,-35.8,1);addCheckpoint(L1,5,13.65,-96.5,1);addCheckpoint(L1,-5,21.65,-160,1);
+addCoin(L1,0,1,1,'coin',1);addCoin(L1,0,2,-16,'coin',1);addCoin(L1,5,4,-30,'coin',1);addCoin(L1,0,7,-47,'key',1);
+addCoin(L1,5,14,-96,'key',1);addCoin(L1,-5,23,-169,'key',1);addCoin(L1,-5,9,-68,'speed',1);addCoin(L1,0,11,-75,'jump',1);
+for(const [x,y,z] of [[-5,8,-54],[0,11,-75],[5,12,-90],[0,15,-109],[2,18,-130],[7,19,-137],[17,21,-153]])addCoin(L1,x,y,z,'coin',1);
+addWind(L1,0,4,-25,1,-.3,12,1);addWind(L1,5,14,-100,-1,.2,13,1);
+// Doplňkové překážky: rotující zametač, pulzní laser a bodcová past.
+addSweeper(L1,0,6.7,-47,5.2,1.9,1);
+addLaser(L1,5,11.9,-83,4.2,2.0,2.7,1);
+addSpikes(L1,-5,16.9,-123,3.2,3.2,1);
+
+/* LEVEL 2 */
+const L2=verticalWorld;
+function buildVerticalLevel(){
+ const route=[
+ [0,25,0,9,9,'start'],[0,28,-7,5,5,'normal'],[5,31,-13,5,5,'normal'],[9,34,-19,4,5,'moving'],[5,37,-25,5,5,'normal'],[0,40,-31,5,5,'glass'],
+ [-5,43,-37,5,5,'normal'],[-9,46,-43,4,5,'moving'],[-5,49,-49,5,5,'normal'],[0,52,-55,5,5,'normal'],[5,55,-61,5,5,'glass'],
+ [9,58,-67,4,5,'moving'],[5,61,-73,5,5,'normal'],[0,64,-79,5,5,'normal'],[-5,67,-85,5,5,'moving'],[-9,70,-91,4,5,'normal'],
+ [-5,73,-97,5,5,'glass'],[0,76,-103,5,5,'normal'],[5,79,-109,5,5,'normal'],[9,82,-115,4,5,'moving'],[5,85,-121,5,5,'normal'],
+ [0,88,-127,5,5,'normal'],[-5,91,-133,5,5,'glass'],[-9,94,-139,4,5,'moving'],[-5,97,-145,5,5,'normal'],[0,100,-151,5,5,'normal'],
+ [5,103,-157,5,5,'moving'],[9,106,-163,4,5,'normal'],[5,109,-169,5,5,'glass'],[0,112,-175,5,5,'normal'],[-5,115,-181,5,5,'normal'],
+ [-9,118,-187,4,5,'moving'],[-5,121,-193,5,5,'normal'],[0,124,-199,5,5,'normal'],[5,127,-205,5,5,'glass'],[9,130,-211,4,5,'moving'],
+ [5,133,-217,5,5,'normal'],[0,136,-223,5,5,'normal'],[-5,139,-229,5,5,'moving'],[-9,142,-235,4,5,'normal'],[-5,145,-241,5,5,'normal'],[0,148,-247,8,8,'finish']];
+ route.forEach(([x,y,z,w,d,type],i)=>{
+  const material=type==='glass'?M.glass:type==='start'?M.green:type==='finish'?M.gold:i%4===0?M.purple:i%3===0?M.ice:M.stone;
+  addPlatform(L2,x,y,z,w,d,material,.65,{level:2,moving:type==='moving',range:type==='moving'?2.4:0,speed:type==='moving'?.65+i*.009:1,axis:i%2?'x':'z',collapse:type==='glass'});
+ });
+ const branches=[[13,61,-73,4,4],[18,64,-79,4,4],[22,67,-85,4,4],[18,70,-91,4,4],[-14,94,-139,4,4],[-19,97,-145,4,4],[-23,100,-151,4,4],[-19,103,-157,4,4],[13,130,-211,4,4],[18,133,-217,4,4],[22,136,-223,4,4]];
+ branches.forEach((a,i)=>addPlatform(L2,...a,i%2?M.gold:M.cyan,.65,{level:2}));
+ for(let y=30;y<245;y+=15){const ring=new THREE.Mesh(new THREE.TorusGeometry(3.2,.09,8,36),M.cyan);ring.rotation.x=Math.PI/2;ring.position.set(0,y,-Math.floor((y-25)/3)*6);L2.add(ring)}
+ addRotor(L2,0,40.5,-31,6.5,1.65,2);addRotor(L2,5,61.5,-73,7,1.8,2);addRotor(L2,-5,97.5,-145,7.5,1.9,2);addRotor(L2,0,124.5,-199,7,2.1,2);
+ addLaser(L2,0,52.5,-55,4.5,2.3,3.8,2);addLaser(L2,5,85.5,-121,4.5,2.3,4.2,2);addLaser(L2,-5,115.5,-181,4.5,2.3,3.5,2);addLaser(L2,0,148.5,-247,5.5,2.5,4,2);
+ addCrusher(L2,0,70,-91,2.8,2);addCrusher(L2,5,109,-169,2.8,2);addCrusher(L2,-5,136,-223,2.8,2);
+ addSpikes(L2,0,40,-31,3.5,3.5,2);addSpikes(L2,5,61,-73,3.5,3.5,2);addSpikes(L2,-5,97,-145,3.5,3.5,2);addSpikes(L2,5,109,-169,3.5,3.5,2);
+ addSweeper(L2,0,52.7,-55,5.5,1.9,2);addSweeper(L2,-5,73.7,-97,5.5,2.1,2);addSweeper(L2,5,109.7,-169,6,2.2,2);addSweeper(L2,0,136.7,-223,6.5,2.3,2);
+ addSpikes(L2,0,76,-103,3.5,3.5,2);addSpikes(L2,5,133,-217,3.5,3.5,2);addLaser(L2,-5,97.5,-145,4.5,2.1,3.1,2);addCrusher(L2,0,124,-199,2.8,2);
+ addSweeper(L2,5,37.7,-25,5.4,2.0,2);
+ addLaser(L2,-5,145.5,-241,4.5,2.2,3.0,2);
+ addWind(L2,0,43,-34,0,-1,18,2);addWind(L2,5,76,-100,-1,0,18,2);addWind(L2,0,109,-175,1,0,20,2);addWind(L2,-5,136,-223,0,-1,20,2);
+ addCheckpoint(L2,5,61.65,-73,2);addCheckpoint(L2,-5,97.65,-145,2);addCheckpoint(L2,5,133.65,-217,2);
+ addCoin(L2,0,30,0,'coin',2);addCoin(L2,0,53,-55,'key',2);addCoin(L2,-5,98,-145,'key',2);addCoin(L2,0,149,-247,'key',2);
+ addCoin(L2,0,78,-103,'speed',2);addCoin(L2,5,112,-169,'jump',2);
+ for(const [x,y,z] of [[13,62,-73],[22,68,-85],[-14,95,-139],[-23,101,-151],[13,131,-211],[22,137,-223],[5,86,-121],[0,113,-175]])addCoin(L2,x,y,z,'coin',2);
+ addPlatform(L2,14,145,-241,4,4,M.purple,.65,{level:2});addPlatform(L2,18,148,-247,4,4,M.gold,.65,{level:2});
+}
+buildVerticalLevel();
+
+/* PLAYER */
+const player=new THREE.Group();scene.add(player);
+const ball=new THREE.Group();player.add(ball);
+const body=new THREE.Mesh(new THREE.SphereGeometry(.65,48,36),new THREE.MeshPhysicalMaterial({color:0xd9edff,metalness:.72,roughness:.12,clearcoat:1}));
+body.castShadow=true;ball.add(body);
+const panelMat=new THREE.MeshPhysicalMaterial({color:0x158acb,metalness:.85,roughness:.16});
+for(let i=0;i<8;i++){const a=i*Math.PI/4;ball.add(new THREE.Mesh(new THREE.SphereGeometry(.655,20,14,a,.23,.45,.75),panelMat))}
+const equator=new THREE.Mesh(new THREE.TorusGeometry(.66,.035,12,72),M.cyan);equator.rotation.x=Math.PI/2;ball.add(equator);
+const innerRing=new THREE.Mesh(new THREE.TorusGeometry(.48,.025,8,64),M.gold);innerRing.rotation.y=Math.PI/2;ball.add(innerRing);
+const ballGlow=new THREE.PointLight(0x19aaff,1.2,4);ball.add(ballGlow);
+ball.add(new THREE.Mesh(new THREE.SphereGeometry(.72,20,14),new THREE.MeshBasicMaterial({color:0x159dff,transparent:true,opacity:.07,side:THREE.BackSide})));
+player.position.copy(spawn1);
+
+const velocity=new THREE.Vector3();
+const baseGravity=23,maxSpeed=25,acceleration=29,jumpPower=12.5;
+let grounded=false,lastGrounded=false,dead=false,running=false,paused=false,impactScale=0,supportPlatform=null;
+let speedPower=0,jumpPowerTime=0,cameraAngle=0,cameraDistance=12,cameraHeight=7,guardianTimer=0;
+let gravityScale=1,anomalyTimeScale=1,reverseControls=false,anomalyPull=null;
+
+/* PARTICLES */
+function burst(pos,count=20,color=0x5deaff,power=5){
+ for(let i=0;i<count;i++){
+  const mesh=new THREE.Mesh(new THREE.SphereGeometry(.045+Math.random()*.05,6,6),new THREE.MeshBasicMaterial({color}));
+  mesh.position.copy(pos);world.add(mesh);
+  particles.push({mesh,velocity:new THREE.Vector3((Math.random()-.5)*power,Math.random()*power,(Math.random()-.5)*power),life:1});
+ }
+}
+function updateParticles(dt){
+ for(let i=particles.length-1;i>=0;i--){
+  const p=particles[i];p.life-=dt;p.velocity.y-=8*dt;p.mesh.position.addScaledVector(p.velocity,dt);p.mesh.scale.setScalar(Math.max(0,p.life));
+  if(p.life<=0){p.mesh.parent?.remove(p.mesh);p.mesh.geometry.dispose();p.mesh.material.dispose();particles.splice(i,1)}
+ }
+}
+
+/* GUARDIAN */
+const Guardian={
+ checks:0,errors:0,repairs:0,history:[],lastSafe:spawn1.clone(),
+ log(type,detail){
+  this.history.push(new Date().toLocaleTimeString('cs-CZ')+' · '+type+' · '+detail);
+  if(this.history.length>60)this.history.shift();this.render();
+  try{localStorage.setItem('kula_guardian_90',JSON.stringify({history:this.history,errors:this.errors,repairs:this.repairs}))}catch(e){}
+ },
+ load(){try{const d=JSON.parse(localStorage.getItem('kula_guardian_90')||'null');if(d){this.history=d.history||[];this.errors=d.errors||0;this.repairs=d.repairs||0}}catch(e){}},
+ inspect(){
+  if(!running||paused||dead)return;this.checks++;
+  const valid=[player.position.x,player.position.y,player.position.z,velocity.x,velocity.y,velocity.z].every(Number.isFinite);
+  if(!valid){this.errors++;player.position.copy(checkpoint);velocity.set(0,0,0);grounded=false;supportPlatform=null;this.repairs++;this.log('OPRAVA','Obnovena neplatná fyzika hráče');return}
+  if(grounded&&(!supportPlatform||!supportPlatform.active)){grounded=false;supportPlatform=null;this.errors++;this.repairs++;this.log('KOLIZE','Opravena neplatná podpěra')}
+  if(grounded)this.lastSafe.copy(player.position);
+  if(player.position.y>300&&currentLevel===2){player.position.copy(this.lastSafe);velocity.set(0,0,0);grounded=false;supportPlatform=null;this.log('FYZIKA','Obnoven bezpečný rozsah výšky')}
+ },
+ repair(){
+  let count=0;
+  for(const p of platforms){
+   if(p.level!==currentLevel)continue;
+   if(!p.mesh.geometry){p.mesh.geometry=new THREE.BoxGeometry(p.w,p.h,p.d);count++}
+   const parent=p.level===1?world:verticalWorld;
+   if(p.mesh.parent!==parent){parent.add(p.mesh);count++}
+   if(p.collapse&&(p.state==='gone'||p.state==='falling')){
+    p.mesh.position.set(p.x,p.y-p.h/2,p.z);p.mesh.visible=true;p.active=true;p.state='stable';p.timer=0;p.respawn=0;p.fallVelocity=0;p.mesh.material.emissive.setHex(p.originalEmissive);count++;
+   }
+   if(!p.active&&!p.collapse){p.active=true;p.mesh.visible=true;count++}
+   if(p.state==='warning'){p.state='stable';p.timer=0;p.mesh.material.emissive.setHex(p.originalEmissive);count++}
+  }
+  this.repairs+=count;this.log('OPRAVA SVĚTA','Opraveno '+count+' částí');return count;
+ },
+ audit(){
+  let issues=0,active=0;
+  for(const p of platforms){if(p.level!==currentLevel)continue;if(!p.mesh.geometry||!p.mesh.parent||!Number.isFinite(p.w)||!Number.isFinite(p.d)||!Number.isFinite(p.mesh.position.y))issues++;if(p.active&&p.mesh.visible)active++}
+  this.log('KONTROLA','Plošiny '+active+' · chyby '+issues);
+  document.querySelector('#gWorld').textContent=issues?'CHYBY: '+issues:'V POŘÁDKU';
+  document.querySelector('#gReach').textContent=active>10?'TRASA VYTVOŘENA':'ZKONTROLOVAT';return issues;
+ },
+ render(){
+  const el=id=>document.getElementById(id);if(!el('gChecks'))return;
+  el('gChecks').textContent=this.checks;el('gErrors').textContent=this.errors;el('gRepairs').textContent=this.repairs;
+  el('gHistory').textContent=this.history.slice(-10).reverse().join('\n')||'Zatím žádné události.';
+ }
+};
+Guardian.load();
+
+/* INPUT */
+const input={forward:false,back:false,left:false,right:false,fl:false,fr:false,bl:false,br:false,jump:false};
+const mobileControl={mode:'buttons',moveSensitivity:1,cameraSensitivity:1,tiltX:0,tiltZ:0,calX:0,calY:0,tiltEnabled:false,stickX:0,stickY:0};
+const stick=document.querySelector('#stick'),stickKnob=document.querySelector('#stickKnob');
+function updateControlMode(){
+ const mode=mobileControl.mode;
+ document.querySelector('.pad').style.display=(mode==='buttons'||mode==='both')?'grid':'none';
+ stick.style.display=(mode==='joystick'||mode==='both')?'block':'none';
+}
+function setStick(e){
+ const r=stick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+ let x=(e.clientX-cx)/48,y=(e.clientY-cy)/48,l=Math.hypot(x,y);
+ if(l>1){x/=l;y/=l}
+ mobileControl.stickX=x;mobileControl.stickY=y;
+ stickKnob.style.transform=`translate(${x*39}px,${y*39}px)`;
+}
+stick.addEventListener('pointerdown',e=>{e.preventDefault();stick.setPointerCapture(e.pointerId);setStick(e)});
+stick.addEventListener('pointermove',e=>{if(stick.hasPointerCapture(e.pointerId))setStick(e)});
+function resetStick(){mobileControl.stickX=mobileControl.stickY=0;stickKnob.style.transform='translate(0,0)'}
+['pointerup','pointercancel','lostpointercapture'].forEach(ev=>stick.addEventListener(ev,resetStick));
+function enableMotion(){
+ if(!('DeviceOrientationEvent' in window)){document.querySelector('#motionStatus').textContent='Tento přístroj nepodporuje pohybový senzor.';return}
+ const request=DeviceOrientationEvent.requestPermission;
+ if(typeof request==='function'){
+  request.call(DeviceOrientationEvent).then(v=>{if(v==='granted')startMotion();else document.querySelector('#motionStatus').textContent='Přístup k senzoru nebyl povolen.'}).catch(()=>document.querySelector('#motionStatus').textContent='Senzor se nepodařilo povolit.');
+ }else startMotion();
+}
+function startMotion(){
+ mobileControl.tiltEnabled=true;
+ window.addEventListener('deviceorientation',e=>{
+  if(e.gamma==null||e.beta==null)return;
+  mobileControl.tiltX=THREE.MathUtils.clamp((e.gamma-mobileControl.calX)/28,-1,1);
+  mobileControl.tiltZ=THREE.MathUtils.clamp((e.beta-mobileControl.calY)/28,-1,1);
+ });
+ document.querySelector('#motionStatus').textContent='Pohybový senzor je aktivní.';
+}
+const keyMap={KeyW:'forward',ArrowUp:'forward',KeyS:'back',ArrowDown:'back',KeyA:'left',ArrowLeft:'left',KeyD:'right',ArrowRight:'right',Space:'jump'};
+function clearInput(){Object.keys(input).forEach(k=>input[k]=false)}
+window.addEventListener('keydown',e=>{if(keyMap[e.code]){input[keyMap[e.code]]=true;e.preventDefault()}if(e.code==='Escape')togglePause()});
+window.addEventListener('keyup',e=>{if(keyMap[e.code])input[keyMap[e.code]]=false});
+document.querySelectorAll('[data-k]').forEach(btn=>{
+ const k=btn.dataset.k;
+ btn.addEventListener('pointerdown',e=>{e.preventDefault();btn.setPointerCapture(e.pointerId);input[k]=true});
+ ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>btn.addEventListener(ev,()=>input[k]=false));
+});
+const jumpButton=document.querySelector('#jump');
+jumpButton.addEventListener('pointerdown',e=>{e.preventDefault();jumpButton.setPointerCapture(e.pointerId);input.jump=true});
+['pointerup','pointercancel','lostpointercapture'].forEach(ev=>jumpButton.addEventListener(ev,()=>input.jump=false));
+window.addEventListener('blur',clearInput);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)clearInput()});
+
+/* CAMERA */
+let dragX=null,dragPointer=null;
+renderer.domElement.addEventListener('pointerdown',e=>{dragX=e.clientX;dragPointer=e.pointerId});
+window.addEventListener('pointermove',e=>{if(dragX===null||e.pointerId!==dragPointer)return;cameraAngle-=(e.clientX-dragX)*.006*mobileControl.cameraSensitivity;dragX=e.clientX});
+window.addEventListener('pointerup',()=>{dragX=null;dragPointer=null});
+window.addEventListener('pointercancel',()=>{dragX=null;dragPointer=null});
+document.querySelector('#cameraBtn').onclick=()=>cameraAngle+=Math.PI/2;
+let messageTime=0;
+function message(text){document.querySelector('#message').textContent=text;messageTime=2.5}
+
+/* SAVE */
+function saveProgress(){
+ try{localStorage.setItem('kula_infinity_90',JSON.stringify({level2Unlocked,currentLevel,coins,keys,collected:collectibles.map((c,i)=>c.active?null:i).filter(v=>v!==null),checkpoint:{x:checkpoint.x,y:checkpoint.y,z:checkpoint.z}}))}catch(e){}
+}
+function updateHUD(){
+ document.querySelector('#coins').textContent=coins;document.querySelector('#keys').textContent=keys;
+ document.querySelector('#height').textContent=Math.max(0,Math.floor(player.position.y));
+ document.querySelector('#speed').textContent=Math.hypot(velocity.x,velocity.y,velocity.z).toFixed(1);
+ document.querySelector('#ai').textContent='GUARDIAN: ONLINE · '+Guardian.repairs+' OPRAV';
+ document.querySelector('#worldName').textContent=currentLevel===1?'SVĚT 01 · TUTORIÁL':'SVĚT 02 · VERTICAL ASCENT';
+ document.querySelector('#logo').textContent=currentLevel===1?'KULA WORLD 9.2':'VERTICAL ASCENT';
+ const status=[];if(speedPower>0)status.push('SPEED '+speedPower.toFixed(1)+' s');if(jumpPowerTime>0)status.push('SUPER JUMP '+jumpPowerTime.toFixed(1)+' s');
+ const el=document.querySelector('#powerStatus');el.textContent=status.join(' · ');el.style.display=status.length?'block':'none';
+}
+function placePlayerAt(point){
+ player.position.copy(point);velocity.set(0,0,0);grounded=false;supportPlatform=null;dead=false;impactScale=0;ball.scale.set(1,1,1);lastGrounded=false;
+}
+function die(reason='PADÁŠ DO PROPASTI!'){
+ if(dead||finished)return;dead=true;if(document.querySelector('#vibration').checked&&navigator.vibrate)navigator.vibrate([70,35,70]);velocity.set(0,0,0);grounded=false;supportPlatform=null;clearInput();message(reason);burst(player.position,30,0xff234e,7);
+ setTimeout(()=>{if(dead){placePlayerAt(checkpoint);message('POKRAČUJEŠ OD CHECKPOINTU')}},850);
+}
+function togglePause(){
+ if(!running||dead||finished)return;paused=!paused;
+ document.querySelector('#state').textContent=paused?'PAUZA':'PRŮZKUM';
+ document.querySelector('#pauseScreen').style.display=paused?'flex':'none';clearInput();
+}
+
+/* WORLD ANIMATION */
+function updateMoving(t,dt){
+ for(const p of movingPlatforms){
+  if(p.level!==currentLevel||!p.active)continue;
+  const old=p.mesh.position.clone(),v=Math.sin(t*p.speed)*p.range;
+  if(p.axis==='z')p.mesh.position.z=p.startZ+v;else p.mesh.position.x=p.startX+v;
+  p.delta.copy(p.mesh.position).sub(old);
+ }
+ for(const r of rotors){if(r.level!==currentLevel)continue;r.angle+=dt*r.speed;r.group.rotation.y=r.angle}
+ for(const s of sweepers){if(s.level!==currentLevel)continue;s.angle+=dt*s.speed;s.arm.rotation.y=s.angle;s.cooldown=Math.max(0,s.cooldown-dt)}
+ for(const l of lasers){if(l.level!==currentLevel)continue;l.phase+=dt;l.active=Math.sin(l.phase*Math.PI*2/l.period)>-.15;l.beam.visible=l.active;l.light.intensity=l.active?2:0;l.cooldown=Math.max(0,l.cooldown-dt)}
+ for(const c of crushers){
+  if(c.level!==currentLevel)continue;
+  const phase=(t+c.phase)%3.6;
+  const drop=phase<1.3?Math.sin(phase/1.3*Math.PI/2)*2.5:phase<2.1?2.5:Math.max(0,2.5-(phase-2.1)*1.7);
+  c.group.position.y=c.y-drop;c.cooldown=Math.max(0,c.cooldown-dt);
+ }
+}
+function updateCollapsing(dt){
+ for(const p of platforms){
+  if(p.level!==currentLevel||!p.collapse)continue;
+  if(p.state==='gone'){
+   p.respawn-=dt;
+   if(p.respawn<=0){p.mesh.position.set(p.x,p.y-p.h/2,p.z);p.mesh.visible=true;p.active=true;p.state='stable';p.timer=0;p.fallVelocity=0;p.mesh.material.emissive.setHex(p.originalEmissive);Guardian.log('PLOŠINA','Automaticky obnovena')}
+   continue;
+  }
+  const pos=p.mesh.position,top=pos.y+p.h/2;
+  const close=Math.abs(player.position.x-pos.x)<p.w/2+radius*.5&&Math.abs(player.position.z-pos.z)<p.d/2+radius*.5&&Math.abs(player.position.y-radius-top)<1.2;
+  if(close&&p.state==='stable'){p.state='warning';p.timer=0}
+  if(p.state==='warning'){
+   p.timer+=dt;p.mesh.material.emissive.setHex(0xff3300);
+   if(p.timer>1.15){p.state='falling';p.fallVelocity=0}
+  }
+  if(p.state==='falling'){
+   p.fallVelocity=Math.min(25,p.fallVelocity+18*dt);p.mesh.position.y-=p.fallVelocity*dt;
+   if(p.mesh.position.y<-20){p.active=false;p.state='gone';p.respawn=7;p.mesh.visible=false;if(supportPlatform===p){grounded=false;supportPlatform=null}}
+  }
+ }
+}
+
+/* COLLISION HELPERS */
+function circleRect(x,z,px,pz,w,d,r){
+ const cx=THREE.MathUtils.clamp(x,px-w/2,px+w/2),cz=THREE.MathUtils.clamp(z,pz-d/2,pz+d/2);
+ return (x-cx)**2+(z-cz)**2<=r*r;
+}
+function distanceToSegment(px,pz,ax,az,bx,bz){
+ const abx=bx-ax,abz=bz-az,len=abx*abx+abz*abz;
+ const t=len?THREE.MathUtils.clamp(((px-ax)*abx+(pz-az)*abz)/len,0,1):0;
+ const x=ax+abx*t,z=az+abz*t;return {distance:Math.hypot(px-x,pz-z),x,z,t};
+}
+function resolveBoxSideCollision(px,pz,bx,bz,w,d){
+ const minX=bx-w/2,maxX=bx+w/2,minZ=bz-d/2,maxZ=bz+d/2;
+ const cx=THREE.MathUtils.clamp(px,minX,maxX),cz=THREE.MathUtils.clamp(pz,minZ,maxZ);
+ let nx=px-cx,nz=pz-cz,dist=Math.hypot(nx,nz),penetration=0;
+ if(dist>.0001){if(dist>=radius)return null;penetration=radius-dist;nx/=dist;nz/=dist}
+ else{
+  const edges=[{d:px-minX,nx:-1,nz:0},{d:maxX-px,nx:1,nz:0},{d:pz-minZ,nx:0,nz:-1},{d:maxZ-pz,nx:0,nz:1}].sort((a,b)=>a.d-b.d);
+  const e=edges[0];nx=e.nx;nz=e.nz;penetration=radius+e.d;
+ }
+ return {nx,nz,penetration};
+}
+function resolvePlatformSideCollision(p){
+ if(!p.active||!p.mesh.visible)return false;
+ const pos=p.mesh.position,top=pos.y+p.h/2,bottom=pos.y-p.h/2;
+ const pb=player.position.y-radius,pt=player.position.y+radius;
+ if(pb>=top-.075||pt<=bottom+.015)return false;
+ const hit=resolveBoxSideCollision(player.position.x,player.position.z,pos.x,pos.z,p.w+.12,p.d+.12);
+ if(!hit)return false;
+ player.position.x+=hit.nx*(hit.penetration+.003);player.position.z+=hit.nz*(hit.penetration+.003);
+ const vn=velocity.x*hit.nx+velocity.z*hit.nz;
+ if(vn<0){velocity.x-=hit.nx*vn;velocity.z-=hit.nz*vn}
+ if(grounded&&supportPlatform!==p){grounded=false;supportPlatform=null}
+ return true;
+}
+function resolveCrusherSideCollision(c){
+ if(c.level!==currentLevel)return false;
+ const y=c.group.position.y,bottom=y-.25,top=y+.5,pb=player.position.y-radius,pt=player.position.y+radius;
+ if(pb>=top-.06||pt<=bottom+.015)return false;
+ const hit=resolveBoxSideCollision(player.position.x,player.position.z,c.x,c.z,c.width+.25,c.width+.25);
+ if(!hit)return false;
+ player.position.x+=hit.nx*(hit.penetration+.012);player.position.z+=hit.nz*(hit.penetration+.012);
+ const vn=velocity.x*hit.nx+velocity.z*hit.nz;
+ if(vn<0){velocity.x-=hit.nx*vn;velocity.z-=hit.nz*vn}
+ return true;
+}
+
+/* ROTATING ARM PHYSICS */
+function pushFromArm(x,z,cx,cz,angle,length,speed,thickness=.42){
+ const dx=Math.cos(angle),dz=-Math.sin(angle),endX=cx+dx*length,endZ=cz+dz*length;
+ const hit=distanceToSegment(x,z,cx,cz,endX,endZ);
+ const endDistance=Math.hypot(x-endX,z-endZ),bladeExtra=endDistance<1.05?.32:0;
+ const reach=radius+thickness*.5+bladeExtra;
+ if(hit.distance>=reach)return false;
+ let nx=x-hit.x,nz=z-hit.z,dist=Math.hypot(nx,nz);
+ if(dist<.001){nx=-(z-cz);nz=x-cx;dist=Math.hypot(nx,nz)||1}
+ nx/=dist;nz/=dist;
+ const penetration=reach-hit.distance;
+ player.position.x+=nx*(penetration+.025);player.position.z+=nz*(penetration+.025);
+ const rx=hit.x-cx,rz=hit.z-cz;
+ const tangentialX=speed*rz,tangentialZ=-speed*rx;
+ const relativeX=velocity.x-tangentialX,relativeZ=velocity.z-tangentialZ;
+ const normalSpeed=relativeX*nx+relativeZ*nz;
+ if(normalSpeed<0){const impulse=-(1+.65)*normalSpeed;velocity.x+=nx*impulse;velocity.z+=nz*impulse}
+ const pushFactor=Math.min(1,Math.abs(speed)*.55);
+ velocity.x+=tangentialX*pushFactor*.24;velocity.z+=tangentialZ*pushFactor*.24;
+ return true;
+}
+function updateRotorCollisions(){
+ for(const r of rotors){
+  if(r.level!==currentLevel||Math.abs(player.position.y-r.y)>1.15)continue;
+  let hit=false;
+  for(let i=0;i<4;i++)if(pushFromArm(player.position.x,player.position.z,r.x,r.z,r.angle+i*Math.PI/2,r.length,r.speed,.48))hit=true;
+  if(hit&&grounded){grounded=false;supportPlatform=null}
+ }
+}
+function updateSweeperCollisions(){
+ for(const s of sweepers){
+  if(s.level!==currentLevel||Math.abs(player.position.y-(s.y-.55))>1.15)continue;
+  const hit=pushFromArm(player.position.x,player.position.z,s.x,s.z,s.angle,s.length,s.speed,.48);
+  if(hit){
+   if(grounded){grounded=false;supportPlatform=null}
+   if(s.cooldown<=0){s.cooldown=.35;message('ZASÁHLO TĚ POHYBLIVÉ RAMENO!');burst(player.position,7,0xff9b36,3)}
+  }
+ }
+}
+function updateLaserCollision(){
+ for(const l of lasers){
+  if(l.level!==currentLevel||!l.active||l.cooldown>0)continue;
+  if(Math.abs(player.position.x-l.x)<l.width/2+radius&&Math.abs(player.position.z-l.z)<.55&&Math.abs(player.position.y-l.y)<1.5){
+   l.cooldown=.7;velocity.x+=(player.position.x-l.x)*5;velocity.z+=8;velocity.y=3;grounded=false;supportPlatform=null;message('ZÁSAH LASEREM!');burst(player.position,12,0xff3155,4);
+  }
+ }
+}
+function updateCrusherCollision(){
+ for(const c of crushers){
+  if(c.level!==currentLevel||c.cooldown>0)continue;
+  const y=c.group.position.y;
+  if(Math.abs(player.position.x-c.x)<c.width/2+radius&&Math.abs(player.position.z-c.z)<c.width/2+radius&&Math.abs(player.position.y-y)<.9){
+   c.cooldown=.8;velocity.y=-7;velocity.x+=(player.position.x-c.x)*4;velocity.z+=(player.position.z-c.z)*4;grounded=false;supportPlatform=null;message('ROZDRTIL TĚ DRTIČ!');burst(player.position,12,0xff3155,4);
+  }
+ }
+}
+function updateSpikeCollision(){
+ for(const s of spikes){
+  if(s.level!==currentLevel||!s.active)continue;
+  const horizontal=Math.abs(player.position.x-s.x)<s.width/2+radius*.55&&Math.abs(player.position.z-s.z)<s.depth/2+radius*.55;
+  const vertical=player.position.y+radius>s.y+.08&&player.position.y-radius<s.y+.82;
+  if(horizontal&&vertical){die('ZASÁHLY TĚ OSTRÉ BODCE!');return}
+ }
+}
+function applyWind(dt){
+ for(const w of windZones){
+  if(w.level!==currentLevel)continue;
+  const distance=Math.hypot(player.position.x-w.x,player.position.z-w.z);
+  if(distance<3.8&&Math.abs(player.position.y-w.y)<5){
+   const f=w.strength*(1-distance/3.8);velocity.x+=w.dir.x*f*dt;velocity.z+=w.dir.z*f*dt;velocity.y+=f*.45*dt;
+  }
+ }
+}
+
+/* COLLECTIBLES */
+function updateCollectibles(t){
+ for(const c of collectibles){
+  if(!c.active||c.level!==currentLevel)continue;
+  c.group.rotation.y+=.035;c.group.position.y=c.baseY+Math.sin(t*2+c.baseY)*.15;
+  if(player.position.distanceTo(c.group.position)<1.15){
+   c.active=false;c.group.visible=false;burst(c.group.position,20,0x43eaff,4);
+   if(c.type==='key'){keys++;message('KLÍČ ZÍSKÁN!')}
+   else if(c.type==='speed'){speedPower=12;message('SPEED AKTIVOVÁN!')}
+   else if(c.type==='jump'){jumpPowerTime=12;message('SUPER JUMP AKTIVOVÁN!')}
+   else{coins++;message('+1 KRYSTAL')}
+   saveProgress();updateHUD();
+  }
+ }
+}
+function updateCheckpoints(){
+ for(const cp of checkpoints){
+  if(cp.level!==currentLevel||cp.activated)continue;
+  if(player.position.distanceTo(cp.group.position)<1.5){
+   checkpoints.filter(c=>c.level===currentLevel).forEach(c=>c.activated=false);
+   cp.activated=true;checkpoint.copy(cp.safe);Guardian.lastSafe.copy(cp.safe);
+   burst(cp.group.position,30,0x23ff9b,5);message('CHECKPOINT AKTIVOVÁN');saveProgress();
+  }
+ }
+}
+
+/* LEVEL TRANSITIONS */
+function enterVerticalLevel(){
+ currentLevel=2;level2Unlocked=true;keys=0;checkpoint.copy(spawn2);Guardian.lastSafe.copy(spawn2);placePlayerAt(spawn2);
+ document.querySelector('#menu').style.display='none';message('VERTICAL ASCENT – VÝSTUP ZAČÍNÁ!');burst(player.position,80,0x42dfff,10);
+ Guardian.log('NOVÝ SVĚT','Odemčen VERTICAL ASCENT');saveProgress();updateHUD();
+}
+function completeLevel(){
+ if(finished)return;if(keys<3){message('CHYBÍ TI KLÍČE!');return}
+ if(currentLevel===1){level2Unlocked=true;saveProgress();enterVerticalLevel();return}
+ finished=true;message('VÝSTUP DOKONČEN!');burst(player.position,100,0x35dfff,12);
+ document.querySelector('#menuContent').innerHTML=`<h1>VÍTĚZSTVÍ!</h1><h3>VERTICAL ASCENT DOKONČEN</h3><p>Krystaly: ${coins}</p><p>Dosáhl jsi vrcholu věže.</p><button id="restart">HRÁT ZNOVU</button>`;
+ document.querySelector('#menu').style.display='flex';document.querySelector('#restart').onclick=restartGame;saveProgress();
+}
+
+/* PLATFORM COLLISION */
+function collisionSubstep(dt){
+ const old=player.position.clone(),oldBottom=old.y-radius;
+ player.position.addScaledVector(velocity,dt);
+ grounded=false;supportPlatform=null;
+ let best=null,bestTop=-Infinity;
+ for(const p of platforms){
+  if(p.level!==currentLevel||!p.active||!p.mesh.visible)continue;
+  const pos=p.mesh.position,top=pos.y+p.h/2;
+  const overlap=circleRect(player.position.x,player.position.z,pos.x,pos.z,p.w+.12,p.d+.12,radius);
+  const bottom=player.position.y-radius;
+  const crossed=velocity.y<=0&&oldBottom>=top-.16&&bottom<=top+.08;
+  const standing=velocity.y<=0&&Math.abs(bottom-top)<.075;
+  if(overlap&&(crossed||standing)&&top>bestTop){best=p;bestTop=top}
+ }
+ if(best){
+  player.position.y=bestTop+radius;velocity.y=0;grounded=true;supportPlatform=best;
+ }
+ for(const p of platforms){if(p.level===currentLevel&&p.active&&p.mesh.visible)resolvePlatformSideCollision(p)}
+ for(const c of crushers)if(c.level===currentLevel)resolveCrusherSideCollision(c);
+ updateRotorCollisions();updateSweeperCollisions();
+}
+
+/* PHYSICS 9.0 */
+function physics(dt,t){
+ const stepDt=dt*anomalyTimeScale;
+ if(grounded&&supportPlatform&&supportPlatform.active)player.position.add(supportPlatform.delta);
+ let dx=0,dz=0;
+ if(input.forward)dz-=1;if(input.back)dz+=1;if(input.left)dx-=1;if(input.right)dx+=1;
+ if(input.fl){dx=-1;dz=-1}if(input.fr){dx=1;dz=-1}if(input.bl){dx=-1;dz=1}if(input.br){dx=1;dz=1}
+ if(reverseControls){dx=-dx;dz=-dz}
+ const len=Math.hypot(dx,dz);if(len>0){dx/=len;dz/=len}
+ const wx=dx*Math.cos(cameraAngle)+dz*Math.sin(cameraAngle),wz=-dx*Math.sin(cameraAngle)+dz*Math.cos(cameraAngle);
+ const accel=acceleration*(grounded?1:.48);
+ velocity.x+=wx*accel*stepDt;velocity.z+=wz*accel*stepDt;
+ if(len===0){
+  const damping=Math.exp(-(grounded?8.5:.55)*stepDt);
+  velocity.x*=damping;velocity.z*=damping;
+ }
+ if(input.jump&&grounded){
+  velocity.y=jumpPowerTime>0?19:jumpPower;grounded=false;supportPlatform=null;
+  burst(player.position,10,0x48cfff,3);impactScale=.18;if(document.querySelector('#vibration').checked&&navigator.vibrate)navigator.vibrate(18);
+ }
+ input.jump=false;
+ const gravity=baseGravity*gravityScale;
+ velocity.y-=gravity*stepDt;
+ if(anomalyPull){
+  const pull=new THREE.Vector3().subVectors(anomalyPull,player.position);
+  const dist=pull.length();
+  if(dist>1&&dist<24){pull.normalize();velocity.addScaledVector(pull,Math.min(18,65/(dist+2))*stepDt)}
+ }
+ applyWind(stepDt);
+ const horizontal=Math.hypot(velocity.x,velocity.z),limit=speedPower>0?maxSpeed*1.65:maxSpeed;
+ if(horizontal>limit){velocity.x*=limit/horizontal;velocity.z*=limit/horizontal}
+ velocity.y=THREE.MathUtils.clamp(velocity.y,-38,30);
+ const steps=Math.min(32,Math.max(1,Math.ceil(Math.max(velocity.length(),horizontal)*stepDt/.018)));
+ for(let i=0;i<steps;i++)collisionSubstep(stepDt/steps);
+ updateLaserCollision();updateCrusherCollision();updateSpikeCollision();
+ if(dead)return;
+ const speed=Math.hypot(velocity.x,velocity.z);
+ if(speed>.02){ball.rotation.x+=velocity.z*stepDt/radius;ball.rotation.z-=velocity.x*stepDt/radius}
+ if(grounded&&!lastGrounded){
+  impactScale=Math.min(.35,Math.abs(velocity.y)*.025+.15);burst(player.position,8,0x69dfff,2);
+ }
+ lastGrounded=grounded;impactScale*=Math.exp(-8*dt);
+ const squash=impactScale*Math.sin(t*25),stretch=Math.min(.12,speed*.004);
+ ball.scale.set(1+squash+stretch,1-squash,1+squash+stretch);
+ ballGlow.intensity=1+Math.min(2,speed*.07);innerRing.rotation.y+=dt*(1+speed*.08);
+ updateCollectibles(t);updateCheckpoints();updateCollapsing(dt);
+ speedPower=Math.max(0,speedPower-dt);jumpPowerTime=Math.max(0,jumpPowerTime-dt);
+ const finish=currentLevel===1?new THREE.Vector3(-5,23.65,-169):new THREE.Vector3(0,148.65,-247);
+ if(player.position.distanceTo(finish)<2.7)completeLevel();
+ if(player.position.y<(currentLevel===1?-12:8))die('SPADL JSI DO PROPASTI!');
+ updateHUD();
+}
+
+/* PROGRESS */
+function loadProgress(){
+ try{
+  const d=JSON.parse(localStorage.getItem('kula_infinity_90')||'null');if(!d)return;
+  coins=Math.max(0,Number(d.coins)||0);level2Unlocked=!!d.level2Unlocked;
+  (d.collected||[]).forEach(id=>{const c=collectibles[id];if(c){c.active=false;c.group.visible=false}});
+  if(d.currentLevel===2&&level2Unlocked){currentLevel=2;keys=Math.max(0,Number(d.keys)||0);checkpoint.copy(spawn2);placePlayerAt(spawn2)}
+  else{currentLevel=1;keys=Math.max(0,Number(d.keys)||0);checkpoint.copy(spawn1);placePlayerAt(spawn1)}
+  if(d.checkpoint&&[d.checkpoint.x,d.checkpoint.y,d.checkpoint.z].every(Number.isFinite)){
+   const cp=checkpoints.find(c=>c.level===currentLevel&&Math.abs(c.safe.x-d.checkpoint.x)<.1&&Math.abs(c.safe.y-d.checkpoint.y)<.1&&Math.abs(c.safe.z-d.checkpoint.z)<.1);
+   if(cp){checkpoint.copy(cp.safe);cp.activated=true;placePlayerAt(checkpoint)}
+  }
+ }catch(e){Guardian.log('ULOŽENÍ','Nepodařilo se načíst postup')}
+}
+
+/* COSMIC ANOMALIES 9.1 – METEOR SYSTEM */
+
+let cometTimer=5;
+let cosmicTimer=18;
+let cosmicEvent=null;
+let eventTime=0;
+
+const meteorImpacts=[];
+
+function createComet(){
+ const colors=[
+  0xb45cff,
+  0xffd52a,
+  0xffffff,
+  0xff5b22,
+  0x35eaff
+ ];
+
+ const color=colors[Math.floor(Math.random()*colors.length)];
+
+ // Místo dopadu poblíž hráče
+ const target=new THREE.Vector3(
+  player.position.x+(Math.random()-.5)*9,
+  player.position.y-radius,
+  player.position.z+(Math.random()-.5)*9
+ );
+
+ // Meteor přilétá z různých směrů
+ const angle=Math.random()*Math.PI*2;
+ const distance=13+Math.random()*9;
+
+ const start=new THREE.Vector3(
+  target.x+Math.cos(angle)*distance,
+  target.y+17+Math.random()*7,
+  target.z+Math.sin(angle)*distance
+ );
+
+ const duration=1.45+Math.random()*.55;
+ const gravity=12;
+
+ const velocity=new THREE.Vector3(
+  (target.x-start.x)/duration,
+  (target.y-start.y+.5*gravity*duration*duration)/duration,
+  (target.z-start.z)/duration
+ );
+
+ // Meteor
+ const group=new THREE.Group();
+
+ const core=new THREE.Mesh(
+  new THREE.IcosahedronGeometry(.52,2),
+  new THREE.MeshStandardMaterial({
+   color:color,
+   emissive:color,
+   emissiveIntensity:2.5,
+   roughness:.3,
+   metalness:.3
+  })
+ );
+ core.castShadow=true;
+ group.add(core);
+
+ const glow=new THREE.Mesh(
+  new THREE.SphereGeometry(.9,16,12),
+  new THREE.MeshBasicMaterial({
+   color:color,
+   transparent:true,
+   opacity:.18
+  })
+ );
+ group.add(glow);
+
+ // Ohnivý ocas
+ const flame=new THREE.Mesh(
+  new THREE.ConeGeometry(.48,2.4,12),
+  new THREE.MeshBasicMaterial({
+   color:0xff641c,
+   transparent:true,
+   opacity:.85
+  })
+ );
+ flame.position.y=1.35;
+ group.add(flame);
+
+ const innerFlame=new THREE.Mesh(
+  new THREE.ConeGeometry(.24,1.8,10),
+  new THREE.MeshBasicMaterial({
+   color:0xffe58a,
+   transparent:true,
+   opacity:.9
+  })
+ );
+ innerFlame.position.y=1.05;
+ group.add(innerFlame);
+
+ const light=new THREE.PointLight(color,5,20);
+ group.add(light);
+
+ group.position.copy(start);
+ scene.add(group);
+
+ // Varování na místě dopadu
+ const warning=new THREE.Group();
+ warning.position.set(target.x,target.y-.55,target.z);
+
+ const ring=new THREE.Mesh(
+  new THREE.TorusGeometry(1.7,.09,8,36),
+  new THREE.MeshBasicMaterial({
+   color:0xff3030,
+   transparent:true,
+   opacity:.9
+  })
+ );
+ ring.rotation.x=Math.PI/2;
+ warning.add(ring);
+
+ const inner=new THREE.Mesh(
+  new THREE.CircleGeometry(1.35,32),
+  new THREE.MeshBasicMaterial({
+   color:0xff2020,
+   transparent:true,
+   opacity:.16,
+   side:THREE.DoubleSide
+  })
+ );
+ inner.rotation.x=-Math.PI/2;
+ inner.position.y=.02;
+ warning.add(inner);
+
+ scene.add(warning);
+
+ comets.push({
+  group,
+  velocity,
+  target,
+  warning,
+  color,
+  life:4,
+  gravity,
+  duration,
+  age:0,
+  light,
+  flame,
+  innerFlame,
+  impact:false
+ });
+}
+
+function createMeteorImpact(pos,color){
+ // Exploze
+ burst(pos,55,color,11);
+ burst(pos,25,0xff8a28,8);
+
+ const group=new THREE.Group();
+ group.position.copy(pos);
+
+ // Rázová vlna
+ const shock=new THREE.Mesh(
+  new THREE.TorusGeometry(1,.13,10,48),
+  new THREE.MeshBasicMaterial({
+   color:color,
+   transparent:true,
+   opacity:.95
+  })
+ );
+ shock.rotation.x=Math.PI/2;
+ group.add(shock);
+
+ // Světelný záblesk
+ const flash=new THREE.Mesh(
+  new THREE.SphereGeometry(1,16,12),
+  new THREE.MeshBasicMaterial({
+   color:0xffa43a,
+   transparent:true,
+   opacity:.35
+  })
+ );
+ group.add(flash);
+
+ const light=new THREE.PointLight(color,8,22);
+ group.add(light);
+
+ scene.add(group);
+
+ meteorImpacts.push({
+  group,
+  shock,
+  flash,
+  light,
+  life:2.4,
+  maxLife:2.4,
+  radius:3.8,
+  hitCooldown:0,
+  color
+ });
+
+ // Zpráva jen při dopadu blízko hráče
+ if(pos.distanceTo(player.position)<7){
+  message('METEORITICKÝ DOPAD!');
+ }
+}
+
+function updateMeteorImpacts(dt){
+ for(let i=meteorImpacts.length-1;i>=0;i--){
+  const m=meteorImpacts[i];
+
+  m.life-=dt;
+  m.hitCooldown=Math.max(0,m.hitCooldown-dt);
+
+  const progress=1-m.life/m.maxLife;
+  const scale=1+progress*4;
+
+  m.shock.scale.setScalar(scale);
+  m.shock.material.opacity=Math.max(0,m.life/m.maxLife);
+
+  m.flash.scale.setScalar(1+progress*2);
+  m.flash.material.opacity=Math.max(0,.35-progress*.35);
+
+  m.light.intensity=Math.max(0,8*(m.life/m.maxLife));
+
+  // Krátká tlaková vlna při dopadu
+  const dx=player.position.x-m.group.position.x;
+  const dz=player.position.z-m.group.position.z;
+  const dist=Math.hypot(dx,dz);
+
+  if(
+   dist<m.radius &&
+   Math.abs(player.position.y-m.group.position.y)<3 &&
+   m.hitCooldown<=0 &&
+   !dead
+  ){
+   const direction=new THREE.Vector3(dx,0,dz);
+
+   if(direction.length()<.01){
+    direction.set(1,0,0);
+   }
+
+   direction.normalize();
+
+   const force=(1-dist/m.radius);
+
+   velocity.x+=direction.x*(9+force*8);
+   velocity.z+=direction.z*(9+force*8);
+   velocity.y+=4+force*5;
+
+   grounded=false;
+   supportPlatform=null;
+   m.hitCooldown=.7;
+
+   burst(player.position,12,0xffa43a,5);
+   message('ODHODILA TĚ TLAKOVÁ VLNA!');
+  }
+
+  if(m.life<=0){
+   scene.remove(m.group);
+   m.group.traverse(o=>{
+    if(o.geometry)o.geometry.dispose();
+    if(o.material){
+     if(Array.isArray(o.material)){
+      o.material.forEach(x=>x.dispose());
+     }else o.material.dispose();
+    }
+   });
+   meteorImpacts.splice(i,1);
+  }
+ }
+}
+
+function updateCosmic(dt,t){
+ cometTimer-=dt;
+
+ if(cometTimer<=0){
+  if(running&&!paused&&!dead&&!finished){
+   createComet();
+  }
+  cometTimer=10+Math.random()*9;
+ }
+
+ // Pohyb meteorů
+ for(let i=comets.length-1;i>=0;i--){
+  const c=comets[i];
+
+  c.age+=dt;
+  c.life-=dt;
+
+  c.velocity.y-=c.gravity*dt;
+  c.group.position.addScaledVector(c.velocity,dt);
+
+  // Ocas míří proti směru letu
+  const direction=c.velocity.clone().normalize();
+
+  c.group.quaternion.setFromUnitVectors(
+   new THREE.Vector3(0,1,0),
+   direction.clone().negate()
+  );
+
+  const pulse=1+Math.sin(c.age*24)*.12;
+  c.flame.scale.set(pulse,pulse,pulse);
+  c.innerFlame.scale.set(
+   .8+pulse*.15,
+   .8+pulse*.15,
+   .8+pulse*.15
+  );
+
+  c.light.intensity=4+Math.sin(c.age*18)*2;
+
+  // Kolize s meteoritem během letu
+  const distance=player.position.distanceTo(c.group.position);
+
+  if(distance<1.15&&!c.impact){
+   const push=player.position.clone().sub(c.group.position);
+
+   if(push.length()<.01)push.set(1,0,0);
+
+   push.normalize();
+   velocity.addScaledVector(push,12);
+   velocity.y+=6;
+
+   grounded=false;
+   supportPlatform=null;
+
+   burst(player.position,25,c.color,8);
+   message('PŘÍMÝ ZÁSAH METEORITEM!');
+  }
+
+  // Dopad na cílovou oblast
+  const reached=
+   c.group.position.y<=c.target.y ||
+   c.group.position.distanceTo(c.target)<1;
+
+  if(reached||c.life<=0){
+   const impactPosition=c.target.clone();
+
+   createMeteorImpact(impactPosition,c.color);
+
+   scene.remove(c.group);
+   scene.remove(c.warning);
+
+   c.group.traverse(o=>{
+    if(o.geometry)o.geometry.dispose();
+    if(o.material){
+     if(Array.isArray(o.material)){
+      o.material.forEach(x=>x.dispose());
+     }else o.material.dispose();
+    }
+   });
+
+   c.warning.traverse(o=>{
+    if(o.geometry)o.geometry.dispose();
+    if(o.material)o.material.dispose();
+   });
+
+   comets.splice(i,1);
+  }else{
+   // Pulzující varování
+   const pulse=1+Math.sin(t*12)*.15;
+   c.warning.scale.setScalar(pulse);
+   c.warning.children[0].material.opacity=.5+Math.sin(t*12)*.4;
+  }
+ }
+
+ updateMeteorImpacts(dt);
+
+ // Kosmické anomálie
+ if(cosmicEvent){
+  eventTime-=dt;
+
+  if(eventTime<=0){
+   cosmicEvent=null;
+   clearAnomaly();
+  }
+ }else{
+  cosmicTimer-=dt;
+
+  if(cosmicTimer<=0){
+   startAnomaly();
+   cosmicTimer=24+Math.random()*8;
+  }
+ }
+
+ if(cosmicEvent==='WIND'){
+  velocity.x+=Math.sin(t*2)*3*dt;
+  velocity.z+=Math.cos(t*2)*3*dt;
+ }
+}
+
+function clearAnomaly(){
+ gravityScale=1;
+ anomalyTimeScale=1;
+ reverseControls=false;
+ anomalyPull=null;
+
+ document.querySelector('#eventStatus').style.display='none';
+}
+
+function startAnomaly(){
+ const events=[
+  'WIND',
+  'LOW_GRAVITY',
+  'HIGH_GRAVITY',
+  'TIME',
+  'PULSE',
+  'REVERSE',
+  'BLACK_HOLE',
+  'GRAVITY'
+ ];
+
+ cosmicEvent=events[Math.floor(Math.random()*events.length)];
+ eventTime=7;
+
+ const labels={
+  WIND:'KOSMICKÝ VÍTR',
+  LOW_GRAVITY:'NÍZKÁ GRAVITACE',
+  HIGH_GRAVITY:'VYSOKÁ GRAVITACE',
+  TIME:'ČASOVÁ ANOMÁLIE',
+  PULSE:'ENERGETICKÝ PULZ',
+  REVERSE:'OBRÁCENÉ OVLÁDÁNÍ',
+  BLACK_HOLE:'GRAVITAČNÍ SINGULARITA',
+  GRAVITY:'GRAVITAČNÍ VLNA'
+ };
+
+ const status=document.querySelector('#eventStatus');
+ status.style.display='block';
+ status.textContent=labels[cosmicEvent];
+
+ if(cosmicEvent==='LOW_GRAVITY')gravityScale=.35;
+ if(cosmicEvent==='HIGH_GRAVITY')gravityScale=2.1;
+ if(cosmicEvent==='TIME')anomalyTimeScale=.55;
+ if(cosmicEvent==='REVERSE')reverseControls=true;
+
+ if(cosmicEvent==='BLACK_HOLE'){
+  anomalyPull=new THREE.Vector3(
+   player.position.x+7,
+   player.position.y+2,
+   player.position.z-7
+  );
+ }
+
+ if(cosmicEvent==='GRAVITY')gravityScale=.55;
+
+ if(cosmicEvent==='PULSE'){
+  const dir=new THREE.Vector3(
+   player.position.x,
+   0,
+   player.position.z
+  );
+
+  if(dir.length()<.01)dir.set(1,0,0);
+
+  dir.normalize();
+
+  velocity.x+=dir.x*10;
+  velocity.z+=dir.z*10;
+  velocity.y+=8;
+
+  burst(player.position,35,0x8a70ff,7);
+ }
+
+ message('KOSMICKÁ UDÁLOST!');
+}
+
+function updateEnvironment(t,dt){
+ planets.forEach((p,i)=>{
+  p.rotation.y+=dt*(.03+i*.01);
+ });
+
+ blueLight.intensity=90+Math.sin(t*1.5)*15;
+ purpleLight.intensity=70+Math.sin(t*1.2)*12;
+
+ stars.rotation.y=Math.sin(t*.02)*.025;
+
+ for(const w of windZones){
+  if(w.level===currentLevel){
+   w.group.rotation.y=Math.sin(t)*.12;
+  }
+ }
+
+ updateCosmic(dt,t);
+}
+
+/* CAMERA */
+function updateCamera(dt){
+ const offset=new THREE.Vector3(Math.sin(cameraAngle)*cameraDistance,cameraHeight,Math.cos(cameraAngle)*cameraDistance);
+ camera.position.lerp(player.position.clone().add(offset),1-Math.pow(.002,dt));
+ camera.lookAt(player.position.x,player.position.y+1,player.position.z);
+}
+
+/* RESET */
+function restartGame(){
+ coins=0;keys=0;currentLevel=1;level2Unlocked=false;finished=false;dead=false;paused=false;running=true;
+ checkpoint.copy(spawn1);Guardian.lastSafe.copy(spawn1);placePlayerAt(spawn1);
+ speedPower=0;jumpPowerTime=0;cameraAngle=0;cameraDistance=12;cameraHeight=7;
+ gravityScale=1;anomalyTimeScale=1;reverseControls=false;anomalyPull=null;
+ clearInput();guardianTimer=0;
+ collectibles.forEach(c=>{c.active=true;c.group.visible=true;c.group.position.y=c.baseY});
+ checkpoints.forEach(c=>c.activated=false);
+ for(const p of platforms){
+  p.mesh.position.set(p.x,p.y-p.h/2,p.z);p.mesh.visible=true;p.active=true;p.delta.set(0,0,0);p.state='stable';p.timer=0;p.respawn=0;p.fallVelocity=0;p.mesh.material.emissive.setHex(p.originalEmissive);
+ }
+ for(const r of rotors){r.angle=0;r.group.rotation.set(0,0,0)}
+ for(const s of sweepers){s.angle=0;s.cooldown=0;s.arm.rotation.set(0,0,0)}
+ for(const l of lasers){l.cooldown=0;l.active=true;l.beam.visible=true;l.light.intensity=2}
+ for(const c of crushers){c.cooldown=0;c.group.position.y=c.y}
+ for(const c of comets)scene.remove(c.group);comets.length=0;
+ cosmicEvent=null;eventTime=0;cometTimer=8;cosmicTimer=18;clearAnomaly();
+ document.querySelector('#eventStatus').style.display='none';document.querySelector('#menu').style.display='none';document.querySelector('#pauseScreen').style.display='none';document.querySelector('#state').textContent='PRŮZKUM';
+ saveProgress();updateHUD();updateCamera(.1);message('NOVÁ HRA');
+}
+
+/* GUARDIAN UI */
+const guardianPanel=document.querySelector('#guardianPanel');
+document.querySelector('#guardianBtn').onclick=()=>{guardianPanel.style.display=guardianPanel.style.display==='block'?'none':'block';Guardian.render()};
+document.querySelector('#gClose').onclick=()=>guardianPanel.style.display='none';
+document.querySelector('#gAudit').onclick=()=>Guardian.audit();
+document.querySelector('#gRepair').onclick=()=>{const n=Guardian.repair();Guardian.audit();message('GUARDIAN: OPRAVENO '+n+' ČÁSTÍ')};
+document.querySelector('#settingsBtn').onclick=()=>{document.querySelector('#settingsPanel').style.display='block'};
+const fullscreenBtn=document.querySelector('#fullscreenBtn');
+fullscreenBtn.onclick=async()=>{try{if(!document.fullscreenElement){const el=document.documentElement;if(el.requestFullscreen)await el.requestFullscreen();else if(el.webkitRequestFullscreen)el.webkitRequestFullscreen();else{document.querySelector('#motionStatus').textContent='Celou obrazovku tento prohlížeč nepodporuje. Na iPhonu použij Sdílet → Přidat na plochu a spusť hru jako aplikaci.';document.querySelector('#settingsPanel').style.display='block';return}}else if(document.exitFullscreen)await document.exitFullscreen();}catch(e){document.querySelector('#motionStatus').textContent='Režim celé obrazovky není v tomto režimu iOS dostupný. Přidej hru na plochu přes Sdílet → Přidat na plochu.';document.querySelector('#settingsPanel').style.display='block'}};
+document.addEventListener('fullscreenchange',()=>{fullscreenBtn.textContent=document.fullscreenElement?'⛶ UKONČIT CELOU OBRAZOVKU':'⛶ CELÁ OBRAZOVKA';document.body.classList.toggle('fullscreen-ui',!!document.fullscreenElement);setTimeout(resizeGraphics,80)});
+function resizeGraphics(){const w=innerWidth,h=innerHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);composer.setSize(w,h);fxaaPass.material.uniforms.resolution.value.set(1/(w*renderer.getPixelRatio()),1/(h*renderer.getPixelRatio()));}
+document.querySelector('#settingsClose').onclick=()=>document.querySelector('#settingsPanel').style.display='none';
+document.querySelector('#moveMode').onchange=e=>{mobileControl.mode=e.target.value;updateControlMode();clearInput();resetStick()};
+document.querySelector('#moveSensitivity').oninput=e=>{mobileControl.moveSensitivity=Number(e.target.value)/100;document.querySelector('#moveSensitivityVal').textContent=e.target.value+'%'};
+document.querySelector('#cameraSensitivity').oninput=e=>{mobileControl.cameraSensitivity=Number(e.target.value)/100;document.querySelector('#cameraSensitivityVal').textContent=e.target.value+'%'};
+document.querySelector('#controlOpacity').onchange=e=>{document.querySelectorAll('.control,#jump,#stick').forEach(el=>el.style.opacity=e.target.value)};
+document.querySelector('#showHud').onchange=e=>document.body.classList.toggle('hideHud',!e.target.checked);
+document.querySelector('#hudScale').oninput=e=>{const v=Number(e.target.value);document.querySelector('#hudScaleVal').textContent=v+'%';document.querySelector('#hud').style.transform=`scale(${v/100})`};
+document.querySelector('#hudOpacity').oninput=e=>{const v=Number(e.target.value);document.querySelector('#hudOpacityVal').textContent=v+'%';document.querySelector('#hud').style.opacity=v/100};
+document.querySelector('#qualityMode').onchange=e=>{const ratio=Math.min(devicePixelRatio,Number(e.target.value));renderer.setPixelRatio(ratio);resizeGraphics()};
+document.querySelector('#fxaaToggle').onchange=e=>{fxaaPass.enabled=e.target.checked};
+document.querySelector('#enableMotion').onclick=enableMotion;
+document.querySelector('#calibrateMotion').onclick=()=>{if(!mobileControl.tiltEnabled){document.querySelector('#motionStatus').textContent='Nejdříve povol pohybový senzor.';return}mobileControl.calX+=mobileControl.tiltX*28;mobileControl.calY+=mobileControl.tiltZ*28;document.querySelector('#motionStatus').textContent='Výchozí poloha byla kalibrována.'};
+updateControlMode();
+document.querySelector('#pause').onclick=togglePause;
+document.querySelector('#start').onclick=()=>{restartGame();Guardian.audit()};
+
+/* MAIN LOOP */
+const clock=new THREE.Clock();
+function animate(){
+ requestAnimationFrame(animate);
+ const dt=Math.min(clock.getDelta(),.025),t=clock.elapsedTime;
+ if(running&&!paused&&!dead&&!finished){
+  updateMoving(t,dt);physics(dt,t);updateCamera(dt);updateParticles(dt);updateEnvironment(t,dt);
+  guardianTimer+=dt;if(guardianTimer>.2){Guardian.inspect();guardianTimer=0}
+ }else if(dead){updateCamera(dt);updateParticles(dt)}
+ if(messageTime>0){messageTime-=dt;if(messageTime<=0)document.querySelector('#message').textContent=''}
+ Guardian.render();composer.render();
+}
+window.addEventListener('resize',()=>{
+ resizeGraphics();
+});
+loadProgress();
+animate();updateHUD();
+</script>
+</body>
+</html>
